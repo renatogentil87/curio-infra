@@ -27,7 +27,7 @@ module "database" {
   environment                = "dev"
   vpc_id                     = module.network.vpc_id
   private_subnet_ids         = module.network.private_subnet_ids
-  allowed_security_group_ids = ["sg-081b654b614c191a5"]
+  allowed_security_group_ids = ["sg-081b654b614c191a5","sg-0e01ca1b7ac77ab34"]
 }
 
 module "dynamodb" {
