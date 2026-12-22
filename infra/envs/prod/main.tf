@@ -111,7 +111,7 @@ module "ecs_web" {
 }
 
 module "ecs_api" {
-  providers           = { aws = aws.prod }
+  providers = { aws = aws.prod }
   source              = "../../modules/ecs"
   environment         = "prod"
   api_image_url       = "601303744610.dkr.ecr.ca-central-1.amazonaws.com/prod-curio-api:21a776c"
@@ -119,7 +119,7 @@ module "ecs_api" {
   vpc_id              = module.network.vpc_id
   private_subnets_ids = module.network.private_subnet_ids
   vpc_cidr            = module.network.vpc_cidr
-  depends_on          = [time_sleep.wait_for_ecs_slr]
+  depends_on = [time_sleep.wait_for_ecs_slr]
   catalog_table_arn   = module.dynamodb.catalog_table_arn
   catalog_table_name  = module.dynamodb.catalog_table_name
   content_bucket_arn  = module.s3-videos.bucket_arn
@@ -128,7 +128,21 @@ module "ecs_api" {
   cognito_client_id   = module.cognito.client_id
   aws_region          = "ca-central-1"
   push_role_arn       = local.app_build_role_arn
+  db_host             = module.database.cluster_endpoint
+  db_port             = module.database.port
+  db_name             = module.database.database_name
+  db_secret_arn       = module.database.master_user_secret_arn
 }
+
+module "database" {
+  source                     = "../../modules/database"
+  providers                  = { aws = aws.prod }
+  environment                = "prod"
+  vpc_id                     = module.network.vpc_id
+  private_subnet_ids         = module.network.private_subnet_ids
+  allowed_security_group_ids = []
+}
+
 
 module "observability" {
   source    = "../../modules/observability"
