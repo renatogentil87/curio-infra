@@ -267,14 +267,6 @@ resource "aws_codepipeline" "this" {
       }
     }
     action {
-      name      = "Approve"
-      category  = "Approval"
-      owner     = "AWS"
-      provider  = "Manual"
-      version   = "1"
-      run_order = 2
-    }
-    action {
       name            = "Apply"
       category        = "Build"
       owner           = "AWS"
@@ -318,6 +310,14 @@ resource "aws_codepipeline" "this" {
         EnvironmentVariables = jsonencode([{ name = "ENV", value = "dev", type = "PLAINTEXT" }, { name = "MODE", value = "apply", type = "PLAINTEXT" }])
       }
     }
+    action {
+      name = "Approve"
+      category = "Approval"
+      owner = "AWS"
+      provider = "Manual"
+      version = "1"
+      run_order = 3
+    }
   }
 
   stage {
@@ -350,6 +350,14 @@ resource "aws_codepipeline" "this" {
         EnvironmentVariables = jsonencode([{ name = "ENV", value = "stage", type = "PLAINTEXT" }, { name = "MODE", value = "apply", type = "PLAINTEXT" }])
       }
     }
+    action {
+      name = "Approve"
+      category = "Approval"
+      owner = "AWS"
+      provider = "Manual"
+      version = "1"
+      run_order = 3
+    }
   }
 
   stage {
@@ -366,17 +374,17 @@ resource "aws_codepipeline" "this" {
       configuration = {
         ProjectName          = aws_codebuild_project.tf.name
         EnvironmentVariables = jsonencode([{ name = "ENV", value = "prod", type = "PLAINTEXT" }, { name = "MODE", value = "plan", type = "PLAINTEXT" }, { name = "COMMIT_MESSAGE", value = "#{SourceVariables.CommitMessage}", type = "PLAINTEXT" }])
-
       }
     }
     action {
-      name      = "Approve"
-      category  = "Approval"
-      owner     = "AWS"
-      provider  = "Manual"
-      version   = "1"
+      name = "Approve"
+      category = "Approval"
+      owner = "AWS"
+      provider = "Manual"
+      version = "1"
       run_order = 2
     }
+
     action {
       name            = "Apply"
       category        = "Build"
