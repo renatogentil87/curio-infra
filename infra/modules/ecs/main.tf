@@ -162,6 +162,22 @@ resource "aws_iam_role_policy" "task_catalog_read" {
     }]
   })
 }
+resource "aws_iam_role_policy" "secrets_manager_read" {
+  name = "${var.environment}-curio-api-secretsmanager-read"
+  role   = aws_iam_role.curio_task_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      # Read only, and only the Aurora master secret. No kms:Decrypt: the cluster
+      # sets no master_user_secret_kms_key_id, so the secret uses the AWS managed
+      # aws/secretsmanager key, which Secrets Manager decrypts for any caller
+      # allowed GetSecretValue.
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = [var.db_secret_arn]
+    }]
+  })
+}
 
 resource "aws_ecs_cluster" "this" {
   name = "${var.environment}-curio"
@@ -202,7 +218,12 @@ resource "aws_ecs_task_definition" "api" {
         { name = "CONTENT_BUCKET", value = var.content_bucket_name },
         { name = "EXPECTED_ALB_ARN", value = var.alb_web_arn },
         { name = "CLIENT_ID", value = var.cognito_client_id },
-      { name = "AWS_REGION", value = var.aws_region }]
+        { name = "AWS_REGION", value = var.aws_region },
+        { name = "DB_PORT", value = var.db_port },
+        {name = "DB_HOST", value = var.db_host},
+        { name = "DB_NAME", value = var.db_name },
+        { name = "DB_SECRET_ARN", value = var.db_secret_arn }
+      ]
       portMappings = [
         {
           containerPort = 8000

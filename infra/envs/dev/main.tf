@@ -27,7 +27,7 @@ module "database" {
   environment                = "dev"
   vpc_id                     = module.network.vpc_id
   private_subnet_ids         = module.network.private_subnet_ids
-  allowed_security_group_ids = ["sg-081b654b614c191a5"]
+  allowed_security_group_ids = ["sg-081b654b614c191a5","sg-0e01ca1b7ac77ab34"]
 }
 
 module "dynamodb" {
@@ -40,7 +40,7 @@ module "ecr" {
   providers           = { aws = aws.dev }
   source              = "../../modules/ecs"
   environment         = "dev"
-  api_image_url       = "758373995758.dkr.ecr.ca-central-1.amazonaws.com/dev-curio-api:800c90a"
+  api_image_url       = "758373995758.dkr.ecr.ca-central-1.amazonaws.com/dev-curio-api:581b296"
   region              = "ca-central-1"
   vpc_id              = module.network.vpc_id
   private_subnets_ids = module.network.private_subnet_ids
@@ -54,6 +54,10 @@ module "ecr" {
   cognito_client_id   = module.cognito.client_id
   aws_region          = "ca-central-1"
   push_role_arn       = local.app_build_role_arn
+  db_host             = module.database.cluster_endpoint
+  db_port             = module.database.port
+  db_name             = module.database.database_name
+  db_secret_arn       = module.database.master_user_secret_arn
 }
 
 resource "aws_iam_service_linked_role" "ecs" {
