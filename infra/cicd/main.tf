@@ -322,6 +322,7 @@ resource "aws_codepipeline" "this" {
 
   stage {
     name = "Deploy-Stage"
+    
     action {
       name             = "Plan"
       category         = "Build"
