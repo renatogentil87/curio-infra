@@ -62,3 +62,23 @@ variable "push_role_arn" {
   type        = string
   default     = null
 }
+
+variable "db_port" {
+  description = "Db port to connect to aurora"
+  type = string
+}
+
+variable "db_host" {
+  description = "db host to connect to aurora"
+  type = string
+}
+
+variable "db_name" {
+  description = "database name for api connection"
+  type = string
+}
+
+variable "db_secret_arn" {
+  description = "ARN of the Aurora master secret (from manage_master_user_password). The API reads it with GetSecretValue."
+  type        = string
+}

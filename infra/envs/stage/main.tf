@@ -121,6 +121,10 @@ module "ecs_api" {
   cognito_client_id   = module.cognito.client_id
   aws_region          = "ca-central-1"
   push_role_arn       = local.app_build_role_arn
+  db_host             = module.database.cluster_endpoint
+  db_port             = module.database.port
+  db_name             = module.database.database_name
+  db_secret_arn       = module.database.master_user_secret_arn
 }
 
 # The stage API repository was first created by a separate modules/ecr call
