@@ -155,11 +155,6 @@ resource "aws_ecs_service" "web" {
     rollback = true
   }
 
-  # The app pipeline owns which task definition revision runs (see the same
-  # block in modules/ecs for the trade-off).
-  lifecycle {
-    ignore_changes = [task_definition]
-  }
   health_check_grace_period_seconds = 60
   tags = {
     Application = "curio"
