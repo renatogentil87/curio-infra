@@ -161,7 +161,6 @@ module "observability" {
 
   environment = "dev"
   region      = "ca-central-1"
-
   web_alb_arn_suffix          = module.alb_web.alb_arn_suffix
   web_target_group_arn_suffix = module.alb_web.target_group_arn_suffix
   api_alb_arn_suffix          = module.ecr.api_alb_arn_suffix
