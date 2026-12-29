@@ -687,3 +687,84 @@ resource "aws_cloudwatch_metric_alarm" "api_identity_failures" {
   ok_actions                = [aws_sns_topic.alerts.arn]
   insufficient_data_actions = []
 }
+
+data "archive_file" "slack_notifier" {
+  type        = "zip"
+  source_file = "${path.module}/lambda/slack_notifier.py"
+  output_path = "${path.module}/.build/slack_notifier.zip"
+}
+
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
+data "aws_iam_policy_document" "lambda_assume" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "slack_notifier" {
+  name               = "${var.environment}-curio-slack-notifier-role"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "lambda_logs" {
+  role       = aws_iam_role.slack_notifier.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+data "aws_iam_policy_document" "lambda_ssm_read" {
+  statement {
+    effect  = "Allow"
+    actions = ["ssm:GetParameter"]
+    resources = [
+      "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter${var.slack_webhook_ssm_param}"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "lambda_ssm_read" {
+  name   = "${var.environment}-curio-slack-notifier-ssm"
+  role   = aws_iam_role.slack_notifier.id
+  policy = data.aws_iam_policy_document.lambda_ssm_read.json
+}
+
+resource "aws_lambda_function" "slack_notifier" {
+  function_name    = "${var.environment}-curio-slack-notifier"
+  role             = aws_iam_role.slack_notifier.arn
+  handler          = "slack_notifier.lambda_handler"
+  runtime          = "python3.12"
+  architectures    = ["arm64"]
+  timeout          = 10
+  filename         = data.archive_file.slack_notifier.output_path
+  source_code_hash = data.archive_file.slack_notifier.output_base64sha256
+
+  environment {
+    variables = {
+      SLACK_WEBHOOK_SSM_PARAM = var.slack_webhook_ssm_param
+    }
+  }
+}
+
+resource "aws_lambda_permission" "allow_sns" {
+  statement_id  = "AllowExecutionFromSNS"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.slack_notifier.function_name
+  principal     = "sns.amazonaws.com"
+  source_arn    = aws_sns_topic.alerts.arn
+}
+
+resource "aws_sns_topic_subscription" "slack" {
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "lambda"
+  endpoint  = aws_lambda_function.slack_notifier.arn
+}
+resource "aws_cloudwatch_log_group" "lambda_slack_notifier" {
+  name = "/aws/lambda/${var.environment}-curio-slack-notifier"
+  retention_in_days = 30
+}

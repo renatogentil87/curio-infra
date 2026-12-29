@@ -176,4 +176,5 @@ module "observability" {
   route53_account_id     = data.aws_caller_identity.central.account_id
   email                  = var.email
   api_log_group_name     = module.ecr.api_log_group_name
+  slack_webhook_ssm_param = module.observability.slack_webhook
 }
