@@ -183,6 +183,12 @@ data "aws_iam_policy_document" "deployer_perms" {
     resources = ["*"]
   }
   statement {
+    sid = "LambdaPermissions"
+    effect = "Allow"
+    actions = ["lambda:*"]
+    resources = ["*"]
+  }
+  statement {
     sid       = "SecretsForRdsManagedPassword"
     effect    = "Allow"
     actions   = ["secretsmanager:*"]

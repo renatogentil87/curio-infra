@@ -166,5 +166,5 @@ module "observability" {
   route53_account_id     = data.aws_caller_identity.central.account_id
   email                  = var.email
   api_log_group_name     = module.ecs_api.api_log_group_name
-  slack_webhook_ssm_param = module.observability.prod_slack_webhook
+  slack_webhook_ssm_param = "/curio/config/slack-webhook-url"
 }
