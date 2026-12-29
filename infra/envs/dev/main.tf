@@ -40,7 +40,7 @@ module "ecr" {
   providers           = { aws = aws.dev }
   source              = "../../modules/ecs"
   environment         = "dev"
-  api_image_url       = "758373995758.dkr.ecr.ca-central-1.amazonaws.com/dev-curio-api:7ec3726"
+  api_image_url       = "758373995758.dkr.ecr.ca-central-1.amazonaws.com/dev-curio-api:9c15f5e"
   region              = "ca-central-1"
   vpc_id              = module.network.vpc_id
   private_subnets_ids = module.network.private_subnet_ids
