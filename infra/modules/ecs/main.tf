@@ -164,7 +164,7 @@ resource "aws_iam_role_policy" "task_catalog_read" {
 }
 resource "aws_iam_role_policy" "secrets_manager_read" {
   name = "${var.environment}-curio-api-secretsmanager-read"
-  role   = aws_iam_role.curio_task_role.id
+  role = aws_iam_role.curio_task_role.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -220,7 +220,7 @@ resource "aws_ecs_task_definition" "api" {
         { name = "CLIENT_ID", value = var.cognito_client_id },
         { name = "AWS_REGION", value = var.aws_region },
         { name = "DB_PORT", value = var.db_port },
-        {name = "DB_HOST", value = var.db_host},
+        { name = "DB_HOST", value = var.db_host },
         { name = "DB_NAME", value = var.db_name },
         { name = "DB_SECRET_ARN", value = var.db_secret_arn }
       ]

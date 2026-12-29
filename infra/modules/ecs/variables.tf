@@ -65,17 +65,17 @@ variable "push_role_arn" {
 
 variable "db_port" {
   description = "Db port to connect to aurora"
-  type = string
+  type        = string
 }
 
 variable "db_host" {
   description = "db host to connect to aurora"
-  type = string
+  type        = string
 }
 
 variable "db_name" {
   description = "database name for api connection"
-  type = string
+  type        = string
 }
 
 variable "db_secret_arn" {

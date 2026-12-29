@@ -92,3 +92,9 @@ variable "catalog_table_name" {
   description = "DynamoDB catalog table the API reads"
   type        = string
 }
+
+
+variable "slack_webhook_ssm_param" {
+  type        = string
+  description = "SSM SecureString parameter path holding the Slack Incoming Webhook URL"
+}

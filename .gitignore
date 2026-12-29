@@ -56,3 +56,6 @@ DEPLOY-NOTES.md
 traffic-generator*
 # Saved plans: "terraform plan -out=tfplan" has no extension, so *.tfplan misses it.
 tfplan
+
+#Lambda .build for slcak notifier
+.build
