@@ -9,3 +9,7 @@ output "dashboard_arn" {
 output "slack_webhook" {
   value = "/shopflow/config/slack-webhook-url"
 }
+
+output "prod_slack_webhook" {
+  value = "/curio/config/slack-webhook-url"
+}
